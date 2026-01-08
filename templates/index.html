@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>HTTP Request Recorder</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-8">
+
+<div class="max-w-4xl mx-auto bg-white p-6 rounded shadow">
+    <div class="flex justify-between items-center mb-4">
+        <h1 class="text-2xl font-bold">HTTP / HTTPS Request Recorder</h1>
+        <a href="{{ url_for('dashboard') }}" class="text-sm bg-gray-200 px-3 py-1 rounded">Dashboard</a>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div>
+          {% for category, msg in messages %}
+            <div class="mb-2 p-2 rounded {{ 'bg-red-100 text-red-700' if category == 'error' else 'bg-green-100 text-green-700' }}">{{ msg }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" class="space-y-4">
+        <input name="target" placeholder="Target IP or Hostname (e.g. example.com or 192.168.1.43)" class="w-full p-2 border rounded" required>
+
+        <input name="port" placeholder="Port (80 / 443 / custom)" class="w-full p-2 border rounded" required>
+
+        <select name="method" class="w-full p-2 border rounded">
+            <option>GET</option>
+            <option>POST</option>
+            <option>PUT</option>
+            <option>DELETE</option>
+            <option>PATCH</option>
+        </select>
+
+        <textarea name="headers" placeholder="Headers (key: value per line)"
+                  class="w-full p-2 border rounded h-24"></textarea>
+
+        <textarea name="body" placeholder="Request Body (JSON / raw)"
+                  class="w-full p-2 border rounded h-32"></textarea>
+
+        <div>
+            <button class="bg-blue-600 text-white px-4 py-2 rounded">
+                Send Request
+            </button>
+        </div>
+    </form>
+
+    {% if result %}
+    <div class="mt-6">
+        <h2 class="text-xl font-semibold">Response</h2>
+        <p><strong>Status:</strong> {{ result.status }} &nbsp; <strong>Time:</strong> {{ result.time_ms }} ms</p>
+        <p><strong>Log ID:</strong> {% if result.log_id %}<a class="text-blue-600" href="{{ url_for('log_detail', log_id=result.log_id) }}">{{ result.log_id }}</a>{% else %}N/A{% endif %}</p>
+        <h3 class="mt-3 font-medium">Headers</h3>
+        <pre class="bg-gray-900 text-green-300 p-4 rounded overflow-x-auto text-sm">{{ result.headers | tojson(indent=2) }}</pre>
+
+        <h3 class="mt-3 font-medium">Body</h3>
+        <pre class="bg-gray-900 text-green-300 p-4 rounded overflow-x-auto text-sm">{{ result.body }}</pre>
+    </div>
+    {% endif %}
+</div>
+
+</body>
+</html>

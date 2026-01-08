@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard - HTTP Recorder</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-8">
+<div class="max-w-6xl mx-auto bg-white p-6 rounded shadow">
+    <div class="flex justify-between items-center mb-4">
+        <h1 class="text-2xl font-bold">Dashboard - Logs</h1>
+        <a href="{{ url_for('index') }}" class="text-sm bg-gray-200 px-3 py-1 rounded">New Request</a>
+    </div>
+
+    <p class="text-sm mb-4">Total logs: {{ total }} — page {{ page }} / {{ total_pages }}</p>
+
+    <div class="overflow-x-auto">
+        <table class="w-full table-auto border-collapse">
+            <thead>
+                <tr class="text-left">
+                    <th class="px-3 py-2 border-b">ID</th>
+                    <th class="px-3 py-2 border-b">When</th>
+                    <th class="px-3 py-2 border-b">Target</th>
+                    <th class="px-3 py-2 border-b">Method</th>
+                    <th class="px-3 py-2 border-b">Status</th>
+                    <th class="px-3 py-2 border-b">Time (ms)</th>
+                    <th class="px-3 py-2 border-b">Request (preview)</th>
+                    <th class="px-3 py-2 border-b">Response (preview)</th>
+                    <th class="px-3 py-2 border-b">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in rows %}
+                <tr class="align-top">
+                    <td class="px-3 py-2 border-b">{{ r.id }}</td>
+                    <td class="px-3 py-2 border-b">{{ r.created_at }}</td>
+                    <td class="px-3 py-2 border-b">{{ r.target_ip }}:{{ r.port }}</td>
+                    <td class="px-3 py-2 border-b">{{ r.method }}</td>
+                    <td class="px-3 py-2 border-b">{{ r.response_status }}</td>
+                    <td class="px-3 py-2 border-b">{{ r.response_time_ms }}</td>
+                    <td class="px-3 py-2 border-b"><pre class="text-xs max-w-xs truncate">{{ r.request_preview }}</pre></td>
+                    <td class="px-3 py-2 border-b"><pre class="text-xs max-w-xs truncate">{{ r.response_preview }}</pre></td>
+                    <td class="px-3 py-2 border-b">
+                        <a class="text-blue-600" href="{{ url_for('log_detail', log_id=r.id) }}">View</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="9" class="p-4">No logs yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="mt-4 flex items-center space-x-2">
+        {% if page > 1 %}
+            <a class="px-3 py-1 bg-gray-200 rounded" href="{{ url_for('dashboard', page=page-1, per_page=per_page) }}">Prev</a>
+        {% endif %}
+        <span>Page {{ page }} / {{ total_pages }}</span>
+        {% if page < total_pages %}
+            <a class="px-3 py-1 bg-gray-200 rounded" href="{{ url_for('dashboard', page=page+1, per_page=per_page) }}">Next</a>
+        {% endif %}
+    </div>
+</div>
+</body>
+</html>
